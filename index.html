@@ -152,13 +152,13 @@ let P={known:{},weak:{},big:false,auto:false,dir:'zh',last:''};
 try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 
 // 練習紀錄：名字必填（Seki 指定），寫了才進得去。S.days＝{日期:[會了,還不熟]}，每次傳整份現況，漏傳或重傳都不會算錯
-const RURL='',RK='seki-tango-n4-report-v1';let S={id:'',name:'',days:{},sent:''},timer;
+const RURL='https://script.google.com/macros/s/AKfycbxSXQh-vSWkXYg_e07vCdPWaRkTuuhFb7p4AfiDV-haDSkkr9YTN1GLn-qWWMlUQJ2Dlg/exec',RK='seki-tango-n4-report-v1';let S={id:'',name:'',days:{},sent:''},timer;
 try{S={...S,...JSON.parse(localStorage.getItem(RK)||'{}')}}catch(e){}
 const keep=()=>{try{localStorage.setItem(RK,JSON.stringify(S))}catch(e){}};
 const hit=(ok,n)=>{if(!S.name)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),a=S.days[k]||=[0,0],i=ok?0:1;a[i]=Math.max(0,a[i]+n);
  for(const o of Object.keys(S.days).sort().slice(0,-14))delete S.days[o];keep()};
-const now=()=>({id:S.id,name:S.name,days:Object.keys(S.days).sort().map(k=>[k,...S.days[k]]),known:kn(ALL),core:kn(ALL.filter(w=>!w.u.extra)),
- weak:Object.keys(P.weak).reverse().filter(i=>W[i]&&!P.known[i]).map(i=>plain(W[i])===W[i].zh?W[i].zh:`${plain(W[i])}（${W[i].zh}）`),themes:T.map(t=>{const a=t.units.flatMap(u=>u.words);return[t.name,kn(a),a.length]})});
+const now=()=>({id:S.id,name:S.name.slice(0,15)+"（N4）",days:Object.keys(S.days).sort().map(k=>[k,...S.days[k]]),known:kn(ALL),core:kn(ALL.filter(w=>!w.u.extra)),
+ weak:Object.keys(P.weak).reverse().filter(i=>W[i]&&!P.known[i]).map(i=>plain(W[i])===W[i].zh?W[i].zh:`${plain(W[i])}：${W[i].zh}`),themes:T.map(t=>{const a=t.units.flatMap(u=>u.words);return["N4 "+t.name,kn(a),a.length]})});
 const send=async()=>{clearTimeout(timer);if(!S.name||!RURL)return;const n=now(),b=JSON.stringify(n);if(b===S.sent)return;
  try{const r=await fetch(RURL,{method:'POST',body:JSON.stringify({...n,t:Date.now()}),keepalive:true});if((await r.json()).ok){S.sent=b;keep()}}catch(e){}};
 const later=()=>{clearTimeout(timer);timer=setTimeout(send,8000)};
